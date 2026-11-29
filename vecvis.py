@@ -13,6 +13,8 @@ for key in plt.rcParams:
 fun = lambda x, y, z: (np.sin(y) - 0.2*x, np.sin(z) - 0.2*y, np.sin(x) - 0.2*z) # vector field; look out for undefined points bc it'll mess with the colors (ie. sqrt of abs(n) instead of n)
 #fun = lambda x, y, z: (-1.4*x - 4*y - 4*z - y**2, -1.4*y - 4*z - 4*x - z**2, -1.4*z - 4*x - 4*y - x**2)
 
+eulerson = False
+
 dt = 0.005 # time step
 
 lim = 8 # limit for plot axes
@@ -50,6 +52,16 @@ def mag(p): return np.sqrt(p[:, 0]**2 + p[:, 1]**2 + p[:, 2]**2)
 def segments(p, streak):
     tail = p - f(p) * streak
     return np.stack((tail, p), axis=1)
+
+def eulers(p, dt): p+=f(p)*dt; return p
+
+def rk(p, dt):
+    k1 = f(p)
+    k2 = f(p + k1/2 * dt)
+    k3 = f(p + k2/2 * dt)
+    k4 = f(p + k3 * dt)
+    p += (k1 + 2 * (k2 + k3) + k4)/6 * dt
+    return p
 
 # particle position
 
@@ -111,9 +123,9 @@ for b in (box, box2, box3, box4, box5):
     b.set_axis_off()
     b.patch.set_alpha(0)
     
-xcomp = TextBox(funxbox, 'x', 'enter x component')
-ycomp = TextBox(funybox, 'y', 'enter y component')
-zcomp = TextBox(funzbox, 'z', 'enter z component')
+xcomp = TextBox(funxbox, 'x', '')
+ycomp = TextBox(funybox, 'y', '')
+zcomp = TextBox(funzbox, 'z', '')
 
 def subtext(event=None):
     global fun
@@ -266,7 +278,7 @@ def update(frame):
     lines.set_alpha(alpha)
     lines.set_linewidth(partsize)
 
-    part_position += f(part_position) * dt ### the math
+    eulers(part_position, dt) if eulerson else rk(part_position, dt)
     print(mag(part_position))
 
     d = mag(part_position)
