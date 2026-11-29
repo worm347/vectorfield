@@ -1,4 +1,5 @@
 import numpy as np
+import inspect
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 from matplotlib.animation import FuncAnimation
@@ -10,7 +11,8 @@ for key in plt.rcParams:
 
 
 #settings
-fun = lambda x, y, z: (np.sin(y) - 0.2*x, np.sin(z) - 0.2*y, np.sin(x) - 0.2*z) # vector field; look out for undefined points bc it'll mess with the colors (ie. sqrt of abs(n) instead of n)
+funStr = 'lambda x, y, z: (np.sin(y) - 0.2*x, np.sin(z) - 0.2*y, np.sin(x) - 0.2*z)'
+fun = eval(funStr,{'np': np, **vars(np)}) # vector field; look out for undefined points bc it'll mess with the colors (ie. sqrt of abs(n) instead of n)
 #fun = lambda x, y, z: (-1.4*x - 4*y - 4*z - y**2, -1.4*y - 4*z - 4*x - z**2, -1.4*z - 4*x - 4*y - x**2)
 
 eulerson = False
@@ -127,18 +129,28 @@ xcomp = TextBox(funxbox, 'x', '')
 ycomp = TextBox(funybox, 'y', '')
 zcomp = TextBox(funzbox, 'z', '')
 
-def subtext(event):
-    global fun
+def subtext(event, comp):
+    global funStr, fun
+    if comp.text == '': print('empty text!'); return
+    test = 0 if comp == xcomp else (1 if comp == ycomp else 2)
     try:
-        instr = "lambda x, y, z: (" + xcomp.text + ", " + ycomp.text +", "+zcomp.text+")"
-        new_fun = eval(instr.replace('^', '**'),{**vars(np)})
-        new_fun(1.0, 1.0, 1.0) # test it once so bad names get caught here
-        fun = new_fun
-    except (SyntaxError, NameError, TypeError, AttributeError):
-        print("check your formatting (x,y,z components)")
+        testStr = funStr
+        testStr = testStr.split(":", 1)[1].split('#', 1)[0].strip()
+        testStr = testStr[1:-1]
+        testStr = testStr.split(',')
+        
+        testStr[test] = comp.text.replace('^', '**')
+        testStr = 'lambda x, y, z: ('+ ','.join(testStr) +')'
+        
+        newFun = eval(testStr, {'np': np, **vars(np)})
+        newFun(1, 1, 1)
+        funStr = testStr
+        fun = newFun
+    except (SyntaxError, NameError, TypeError, AttributeError, ZeroDivisionError) as e:
+        print(e)
 
 for text in (xcomp, ycomp, zcomp):
-    text.on_submit(subtext)
+    text.on_submit(lambda event, comp = text: subtext(event, comp))
     
 ## sliders
 
@@ -279,7 +291,7 @@ def update(frame):
     lines.set_linewidth(partsize)
 
     eulers(part_position, dt) if eulerson else rk(part_position, dt)
-    print(mag(part_position))
+
 
     d = mag(part_position)
     speed = mag(f(part_position))
