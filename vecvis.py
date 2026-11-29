@@ -117,6 +117,7 @@ box6 = fig.add_axes([x, 0.150, w, 0.025])
 box7 = fig.add_axes([x, 0.185, w, 0.025])
 box9 = fig.add_axes([x, 0.220, w, 0.050])
 box8 = fig.add_axes([x, 0.280, w, 0.200])
+eulersonBox = fig.add_axes([x, 0.25, w, 0.025])
 hide_box = fig.add_axes([0.005, 0.005, 0.025, 0.015])
 funxbox = fig.add_axes([x, 0.600, w, 0.020])
 funybox = fig.add_axes([x, 0.550, w, 0.020])
@@ -162,8 +163,10 @@ npart_slider = Slider(box5, 'npart', 1, 5000, valinit=npart, valstep=1)
 
 ## buttons
 
-color_buttons = RadioButtons(box8, ('cool', 'spring', 'plasma', 'viridis','hsv', 'pink', 'white', 'red', 'blue', 'black'), active = 3)
-bgcolor_buttons = RadioButtons(box9, ('white', 'black'), active = 1)
+color_buttons = RadioButtons(box8, ('cool', 'spring', 'plasma', 'viridis','hsv', 'pink', 'white', 'red', 'blue', 'black'), active = 3, useblit=False)
+box8.set_visible(False) 
+bgcolor_buttons = RadioButtons(box9, ('white', 'black'), active = 1, useblit=False)
+box9.set_visible(False)
 
 def change_bgcolor(event=None):
     global facecolor
@@ -171,6 +174,7 @@ def change_bgcolor(event=None):
     style_widgets()
 
 bgcolor_buttons.on_clicked(change_bgcolor)
+
 
 def change_color(event=None):
     global color, cmap
@@ -206,13 +210,22 @@ def refresh(event=None):
 
 refreshButton.on_clicked(refresh)
 
+
+eulersonButton = Button(eulersonBox, 'Euler' if eulerson else 'RK')
+
+def funcChange(event=None):
+    global eulerson
+    eulerson = not eulerson
+    eulersonButton.label.set_text('Euler' if eulerson else 'RK')
+
+eulersonButton.on_clicked(funcChange)
 ## hide button
 
 hidden = False
 hide_button = Button(hide_box, 'hide')
 hide_button.label.set_fontsize(8)
-control_boxes = [box, box2, box3, box4, box5, box6, box7, box8, box9, funxbox, funybox, funzbox]
-control_widgets = [dt_slider, alpha_slider, partsize_slider, streak_slider, npart_slider, refreshButton, axisclear_button, color_buttons, bgcolor_buttons, xcomp, ycomp, zcomp]
+control_boxes = [box, box2, box3, box4, box5, box6, box7, funxbox, funybox, funzbox, eulersonBox]
+control_widgets = [dt_slider, alpha_slider, partsize_slider, streak_slider, eulersonButton, npart_slider, refreshButton, axisclear_button, color_buttons, bgcolor_buttons, xcomp, ycomp, zcomp]
 
 def toggle_hide(event=None):
     global hidden
@@ -248,7 +261,7 @@ def style_widgets():
         radio.activecolor = bw(test)  
         radio._buttons.set_facecolor(['none' if i != radio.index_selected else bw(test) for i in range(len(radio.labels))])
 
-    for button in (axisclear_button, refreshButton, hide_button):
+    for button in (axisclear_button, refreshButton, hide_button, eulersonButton):
         button.color = (0, 0, 0, 0)  
         button.hovercolor = (0, 0, 0, 0)
         button.ax.set_facecolor('none')
