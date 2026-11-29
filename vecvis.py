@@ -26,7 +26,7 @@ streak = 0.3 # length of streaks relative to speed
 linewidth = partsize # width of the streaks
 alpha = 0.2 # opacity of streaks
 
-color = 'plasma'
+color = 'viridis'
 reverse = False # reverse the color map lets get crazy
 cmap = color if color in plt.colormaps() else ListedColormap([color]) ## color as colormap if you want a single color
 cmap = plt.get_cmap(cmap).reversed() if reverse else cmap
@@ -111,9 +111,9 @@ for b in (box, box2, box3, box4, box5):
     b.set_axis_off()
     b.patch.set_alpha(0)
     
-xcomp = TextBox(funxbox, 'x', 'sin(y) - 0.2*x')
-ycomp = TextBox(funybox, 'y', 'sin(z) - 0.2*y')
-zcomp = TextBox(funzbox, 'z', 'sin(x) - 0.2*z')
+xcomp = TextBox(funxbox, 'x', 'enter x component')
+ycomp = TextBox(funybox, 'y', 'enter y component')
+zcomp = TextBox(funzbox, 'z', 'enter z component')
 
 def subtext(event=None):
     global fun
@@ -171,17 +171,12 @@ def refresh(event=None):
     lines.remove()
     scat.remove()
     
-
     npart = npart_slider.val
     part_position = np.random.normal(loc = 0, scale = lim/3, size = (npart, 3))
 
     speed = mag(f(part_position))
-    vmax = np.percentile(speed, 95) 
-    vmin = np.percentile(speed, 0)
-
+    
     lines = Line3DCollection(segments(part_position, streak_slider.val), cmap=cmap, linewidth=partsize_slider.val, alpha=alpha_slider.val)
-    lines.set_array(speed)
-    lines.set_clim(vmin, vmax)
     ax.add_collection3d(lines)
     scat = ax.scatter(part_position[:,0], part_position[:,1], part_position[:,2], s=partsize_slider.val, c=speed, cmap=cmap, vmin=vmin, vmax=vmax)
 
@@ -261,7 +256,7 @@ fig.canvas.mpl_connect('scroll_event', scroll)
 #animation stuff
 
 def update(frame):
-    global part_position
+    global part_position, vmin, vmax
     dt = dt_slider.val
     alpha = alpha_slider.val
     partsize = partsize_slider.val
@@ -272,6 +267,7 @@ def update(frame):
     lines.set_linewidth(partsize)
 
     part_position += f(part_position) * dt ### the math
+    print(mag(part_position))
 
     d = mag(part_position)
     speed = mag(f(part_position))
@@ -280,13 +276,17 @@ def update(frame):
     part_position[repos] = np.random.normal(loc=0, scale=lim/3, size=(repos.sum(), 3))
 
     speed = mag(f(part_position)) # find updated speeds
+    
+    vmax = np.percentile(speed, 95) 
+    vmin = np.percentile(speed, 0)
 
     for line in axis_lines:
         line.set_visible(not axisclear)
     axisclear_button.label.set_text('show axis' if axisclear else 'axis clear')
 
     # update trails and particles and their colors
-    lines.set_segments(segments(part_position, streak))
+    lines.set_segments(segments(part_position, streak)) 
+    lines.set_clim(vmin=vmin, vmax=vmax)
     lines.set_array(speed)
     
     ax.set_facecolor(facecolor)
@@ -294,6 +294,7 @@ def update(frame):
     ax.set_box_aspect(None, zoom=zoom)
     
     scat._offsets3d = (part_position[:, 0], part_position[:, 1], part_position[:,2])
+    scat.set_clim(vmin=vmin, vmax=vmax)
     scat.set_array(speed)
 
 ani = FuncAnimation(
