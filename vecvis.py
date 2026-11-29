@@ -127,14 +127,14 @@ xcomp = TextBox(funxbox, 'x', '')
 ycomp = TextBox(funybox, 'y', '')
 zcomp = TextBox(funzbox, 'z', '')
 
-def subtext(event=None):
+def subtext(event):
     global fun
     try:
         instr = "lambda x, y, z: (" + xcomp.text + ", " + ycomp.text +", "+zcomp.text+")"
         new_fun = eval(instr.replace('^', '**'),{**vars(np)})
         new_fun(1.0, 1.0, 1.0) # test it once so bad names get caught here
         fun = new_fun
-    except (SyntaxError, NameError, TypeError):
+    except (SyntaxError, NameError, TypeError, AttributeError):
         print("check your formatting (x,y,z components)")
 
 for text in (xcomp, ycomp, zcomp):
