@@ -164,9 +164,9 @@ npart_slider = Slider(box5, 'npart', 1, 5000, valinit=npart, valstep=1)
 ## buttons
 
 color_buttons = RadioButtons(box8, ('cool', 'spring', 'plasma', 'viridis','hsv', 'pink', 'white', 'red', 'blue', 'black'), active = 3, useblit=False)
-box8.set_visible(False) 
+box8.set_visible(False) ## too much lag (will overlap with rk vs euler button if true)
 bgcolor_buttons = RadioButtons(box9, ('white', 'black'), active = 1, useblit=False)
-box9.set_visible(False)
+box9.set_visible(False) ## ^^ 
 
 def change_bgcolor(event=None):
     global facecolor
