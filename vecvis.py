@@ -31,14 +31,14 @@ linewidth = partsize # width of the streaks
 alpha = 0.2 # opacity of streaks
 
 color = 'viridis'
-reverse = False # reverse the color map lets get crazy
+reverse = False # reverse the color map ? not implemented 
 cmap = color if color in plt.colormaps() else ListedColormap([color]) ## color as colormap if you want a single color
 cmap = plt.get_cmap(cmap).reversed() if reverse else cmap
 facecolor = 'black' # background color
 axiscolor = 'grey' # self explanatory
 axisclear = False
 
-zoom = 1# guess
+zoom = 1 # guess
 screen_ratio = 16 / 9
 
 ## function defs
@@ -67,7 +67,7 @@ def rk(p, dt):
 
 # particle position
 
-part_position = np.random.normal(loc = 0, scale = lim/3, size = (npart, 3)) #lim/3 so we dont get automatically repositioned particles lol
+part_position = np.random.normal(loc = 0, scale = lim/3, size = (npart, 3)) #lim/3 so no automatically repositioned particles 
 
 # figure stuff
 
@@ -83,7 +83,7 @@ ax.set_zlim(-lim, lim)
 
 ax.set_facecolor(facecolor)
 fig.patch.set_facecolor(facecolor)
-ax.set_axis_off() # NO GRID LINES !!!
+ax.set_axis_off() # NO GRID LINES 
 ax.set_box_aspect(None, zoom=zoom)
 
 x_axis, = ax.plot([-lim, lim], [0, 0], [0, 0], color=axiscolor)
