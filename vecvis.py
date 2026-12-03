@@ -147,7 +147,7 @@ def subtext(event, comp):
         newFun(1, 1, 1)
         funStr = testStr
         fun = newFun
-    except (SyntaxError, NameError, TypeError, AttributeError, ZeroDivisionError) as e:
+    except (Exception) as e:
         print(e)
 
 for text in (xcomp, ycomp, zcomp):
@@ -308,7 +308,7 @@ def update(frame):
 
     d = mag(part_position)
     speed = mag(f(part_position))
-    repos = (d > dlim) | (speed < speedlim) # if ball is too far or too slow respawn
+    repos = (d > dlim) | (speed < speedlim) | ~np.isfinite(speed) # if ball is too far or too slow respawn
 
     part_position[repos] = np.random.normal(loc=0, scale=lim/3, size=(repos.sum(), 3))
 
