@@ -47,7 +47,7 @@ def f(p):
     x = p[:, 0]
     y = p[:, 1]
     z = p[:, 2]
-    return np.column_stack(np.broadcast_arrays(*fun(x, y, z)))
+    return np.column_stack(np.broadcast_arrays(x, *fun(x, y, z))[1:])
 
 def mag(p): return np.sqrt(p[:, 0]**2 + p[:, 1]**2 + p[:, 2]**2)
 
@@ -316,6 +316,10 @@ def update(frame):
     
     vmax = np.percentile(speed, 95) 
     vmin = np.percentile(speed, 0)
+
+    c = ListedColormap(['white']) if np.isclose(vmax, vmin) else cmap
+
+    scat.set_cmap(c); lines.set_cmap(c)
 
     for line in axis_lines:
         line.set_visible(not axisclear)
