@@ -155,11 +155,11 @@ for text in (xcomp, ycomp, zcomp):
     
 ## sliders
 
-dt_slider = Slider(box, 'dt', 0, 0.3, valinit=dt)
+dt_slider = Slider(box, 'dt', 0, 0.15, valinit=dt)
 alpha_slider = Slider(box2, 'alpha', 0, 1, valinit=alpha)
 partsize_slider = Slider(box3, 'partsize', 0, 10, valinit=partsize)
-streak_slider = Slider(box4, 'streak', 0, 0.5, valinit=streak)
-npart_slider = Slider(box5, 'npart', 1, 5000, valinit=npart, valstep=1)
+streak_slider = Slider(box4, 'streak', 0, 0.25, valinit=streak)
+npart_slider = Slider(box5, 'npart', 1, 2500, valinit=npart, valstep=1)
 
 ## buttons
 
