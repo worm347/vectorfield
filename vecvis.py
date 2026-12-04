@@ -89,7 +89,16 @@ ax.set_box_aspect(None, zoom=zoom)
 x_axis, = ax.plot([-lim, lim], [0, 0], [0, 0], color=axiscolor)
 y_axis, = ax.plot([0, 0], [-lim, lim], [0, 0], color=axiscolor)
 z_axis, = ax.plot([0, 0], [0, 0], [-lim, lim], color=axiscolor)
+
+x_text = ax.text(lim+0.2, 0, 0, "X", color = axiscolor, fontsize = 12)
+y_text = ax.text(0, lim+0.2, 0, "Y", color = axiscolor, fontsize = 12)
+z_text = ax.text(0, 0, lim+0.2, "Z", color = axiscolor, fontsize = 12)
+
 axis_lines = [x_axis, y_axis, z_axis]
+
+axis_text = [x_text, y_text, z_text]
+
+# add tick marks and add that to axis_text, then make axistext_clear 
 
 # trails
 
